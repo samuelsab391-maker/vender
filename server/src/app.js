@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
-import { pool, withSystem } from './db.js';
+import { rlsEnforced, withSystem } from './db.js';
 import { ah, errorHandler, notFound } from './lib/errors.js';
 import * as v from './lib/validators.js';
 import { csrfGuard, requireUser } from './middleware/auth.js';
@@ -21,6 +21,7 @@ import finance from './routes/app/finance.js';
 import notifications from './routes/app/notifications.js';
 import billing from './routes/app/billing.js';
 import { handleStripeEvent, verifyStripeSignature } from './services/billing.js';
+import { runReminderJob } from './services/notifications.js';
 
 export function createApp() {
   const app = express();
@@ -58,8 +59,21 @@ export function createApp() {
   api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
   api.get('/health', ah(async (_req, res) => {
-    await pool.query('SELECT 1');
-    res.json({ ok: true, time: new Date().toISOString() });
+    const rls = await rlsEnforced();
+    res.json({ ok: true, rls_enforced: rls.enforced, time: new Date().toISOString() });
+  }));
+
+  // Tarefas periódicas (Vercel Cron envia "Authorization: Bearer <CRON_SECRET>")
+  api.get('/cron/reminders', ah(async (req, res) => {
+    if (!config.cronSecret || req.get('authorization') !== `Bearer ${config.cronSecret}`) {
+      return res.status(401).json({ error: 'Não autorizado.' });
+    }
+    const sent = await runReminderJob();
+    await withSystem(async (db) => {
+      await db.query('DELETE FROM sessions WHERE expires_at < now()');
+      await db.query(`DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'`);
+    });
+    res.json({ ok: true, reminders: sent });
   }));
   api.get('/platform', ah(async (_req, res) => {
     const plans = await withSystem((db) => db.many(

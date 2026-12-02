@@ -37,22 +37,53 @@ Cálculo de disponibilidade considera expediente da empresa e do profissional, p
 intervalo entre atendimentos, antecedência mínima e limite de dias. A garantia final é uma restrição
 `EXCLUDE USING gist` no PostgreSQL: duas reservas simultâneas no mesmo horário resultam em uma só (testado com requisições concorrentes).
 
-## Instalação
+## Publicar na Vercel
+
+A API roda como função serverless (`api/index.js`), o frontend como site estático (`web/dist`) e o
+banco é PostgreSQL (recomendado: **Neon**, integração nativa da Vercel). O build da Vercel executa as
+migrações automaticamente.
+
+1. Envie este projeto para um repositório no GitHub.
+2. Na Vercel: **Add New → Project → Import** o repositório. Não altere as configurações de build (vêm do `vercel.json`).
+3. Em **Storage → Create Database → Neon (Postgres)**, conecte o banco ao projeto. A Vercel cria `DATABASE_URL` e `DATABASE_URL_UNPOOLED`.
+4. Em **Settings → Environment Variables**, adicione:
+
+   | Variável | Valor |
+   |---|---|
+   | `APP_DB_PASSWORD` | senha forte para o papel `agenda_app` (criado no deploy) |
+   | `APP_ENCRYPTION_KEY` | resultado de `openssl rand -hex 32` |
+   | `MASTER_EMAIL` / `MASTER_PASSWORD` | seu acesso ao painel master (criado no primeiro deploy) |
+   | `CRON_SECRET` | texto aleatório longo |
+   | `SMTP_*` | opcional — e-mails de recuperação de senha |
+   | `STRIPE_*` | opcional — cobrança recorrente |
+
+5. **Deploy** (ou *Redeploy* após adicionar as variáveis). Acesse `https://<seu-projeto>.vercel.app`.
+   - `/cadastro` cria uma empresa · `/master/login` abre o painel master.
+   - `GET /api/health` deve responder `"rls_enforced": true`.
+
+**Observações da hospedagem serverless**
+- O Vercel Cron no plano Hobby roda no máximo 1×/dia (configurado para 11:00 UTC ≈ 08:00 em Brasília),
+  suficiente para lembretes de 24h. No plano Pro, altere `schedule` em `vercel.json` para `*/10 * * * *`.
+- O limite de tentativas de login é por instância da função; para limite global, use um armazenamento compartilhado (ex.: Upstash Redis).
+- Domínio próprio: **Settings → Domains**.
+
+## Instalação local
 
 Pré-requisitos: Node.js 22+, PostgreSQL 15+.
 
 ```bash
 sudo -u postgres psql <<'SQL'
-CREATE USER agenda_owner WITH PASSWORD 'troque-esta-senha' BYPASSRLS;  -- migrações e backup
-CREATE USER agenda_app   WITH PASSWORD 'troque-esta-senha';            -- aplicação (sujeita a RLS)
+CREATE USER agenda_owner WITH PASSWORD 'troque-esta-senha' CREATEROLE;  -- migrações e backup
 CREATE DATABASE agenda OWNER agenda_owner;
+\c agenda
+CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist; CREATE EXTENSION IF NOT EXISTS citext;
 SQL
 ```
 
 ```bash
-cp .env.example .env        # preencha URLs, APP_ENCRYPTION_KEY (openssl rand -hex 32), SMTP etc.
+cp .env.example .env        # preencha DATABASE_URL, APP_DB_PASSWORD, APP_ENCRYPTION_KEY etc.
 npm install
-npm run migrate
+npm run migrate             # cria o papel agenda_app, aplica o esquema e concede privilégios
 npm run seed:master -- --email voce@seudominio.com --name "Seu Nome" --password "SenhaForte123"
 npm run build
 npm start                   # http://localhost:3000
@@ -71,7 +102,7 @@ e a aplicação exige `APP_ENCRYPTION_KEY` válida.
 | **WhatsApp Business (Cloud API oficial da Meta)** | Cada empresa informa *Phone Number ID* e token em **Notificações** (token guardado com AES-256-GCM). Para mensagens fora da janela de 24h, cadastre templates aprovados na Meta com 6 variáveis: cliente, serviço, profissional, data, hora, empresa | Nada é enviado automaticamente. O botão "Enviar pelo WhatsApp" abre o `wa.me` com o texto do modelo para envio manual |
 | **Cobrança recorrente (Stripe)** | `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`; webhook em `POST /api/webhooks/stripe` (eventos `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`) | Assinaturas e pagamentos são geridos manualmente no painel master |
 
-Lembretes de WhatsApp são disparados por um job interno a cada 5 minutos, respeitando a antecedência configurada por empresa.
+Lembretes de WhatsApp: no servidor próprio, um job interno roda a cada 5 minutos; na Vercel, o Vercel Cron chama `/api/cron/reminders`.
 
 ## Planos
 

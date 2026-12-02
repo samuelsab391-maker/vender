@@ -455,8 +455,5 @@ INSERT INTO plans (code, name, description, price_cents, features, limits, sort)
  '{"staff":true,"reports":true,"notifications":true,"finance":true,"advanced":true,"custom_permissions":true,"recurring":true}',
  '{"max_staff":100,"max_users":150,"max_services":1000,"max_clients":100000,"max_appointments_month":50000}', 3);
 
--- Privilégios do papel de aplicação ------------------------------------------------
-GRANT USAGE ON SCHEMA public TO agenda_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO agenda_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO agenda_app;
-REVOKE UPDATE, DELETE ON audit_logs FROM agenda_app;  -- trilha de auditoria imutável para a aplicação
+-- Privilégios do papel de aplicação: concedidos por server/src/migrate.js a cada execução
+-- (o nome do papel é configurável e as concessões cobrem tabelas de migrações futuras).

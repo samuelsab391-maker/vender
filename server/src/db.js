@@ -8,11 +8,28 @@ pg.types.setTypeParser(20, (v) => Number(v));
 
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
-  max: 20,
+  max: config.poolMax,
   idleTimeoutMillis: 30_000,
 });
 
 pool.on('error', (err) => console.error('[db] erro no pool', err));
+
+/**
+ * Verifica se o papel conectado está sujeito ao RLS (não é superusuário nem possui BYPASSRLS).
+ * Se não estiver, o isolamento continua garantido pela API, mas perde a camada do banco.
+ */
+let rlsCheck = null;
+export function rlsEnforced() {
+  rlsCheck ??= pool.query(
+    `SELECT current_user AS role, NOT (rolsuper OR rolbypassrls) AS enforced FROM pg_roles WHERE rolname = current_user`,
+  ).then(({ rows }) => {
+    if (!rows[0]?.enforced) {
+      console.error(`[db] ATENÇÃO: o papel "${rows[0]?.role}" ignora RLS. Configure APP_DB_PASSWORD para usar o papel agenda_app.`);
+    }
+    return rows[0];
+  }).catch((e) => { rlsCheck = null; throw e; });
+  return rlsCheck;
+}
 
 /**
  * Executa `fn` numa transação com o contexto de uma empresa.
