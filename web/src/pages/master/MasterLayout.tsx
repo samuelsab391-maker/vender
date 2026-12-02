@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, ClipboardList, LayoutDashboard, LogOut, Menu, ShieldAlert, X } from 'lucide-react'
+import { Building2, ShoppingCart, ClipboardList, LayoutDashboard, LogOut, Menu, ShieldAlert, X } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import { ThemeRoot } from '../../components/ThemeRoot'
 import { cx, ErrorState, Loading } from '../../components/ui'
@@ -21,6 +21,7 @@ export function useMaster() {
 const NAV = [
   { to: '/master', label: 'Visão geral', icon: LayoutDashboard, end: true },
   { to: '/master/empresas', label: 'Empresas', icon: Building2 },
+  { to: '/master/vendas', label: 'Vendas (Kiwify)', icon: ShoppingCart },
   { to: '/master/atividades', label: 'Auditoria', icon: ClipboardList },
 ]
 

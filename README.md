@@ -104,9 +104,24 @@ e a aplicação exige `APP_ENCRYPTION_KEY` válida.
 
 O código de envio automático pela WhatsApp Cloud API permanece no servidor, mas a configuração foi retirada da interface.
 
-## Acesso gratuito
+## Vendas pela Kiwify
 
-Todas as empresas têm acesso gratuito e completo a todos os recursos, sem período de avaliação e sem cobrança
+O cadastro de empresas (`/cadastro`) só é liberado para o **e-mail de uma compra aprovada** na Kiwify
+(uma compra = uma empresa). Reembolso ou chargeback **bloqueia a empresa** automaticamente.
+
+1. Na Kiwify crie o produto (pagamento único) e, na entrega, envie o link `https://SEU-SITE/cadastro`
+   pedindo para o cliente usar o mesmo e-mail da compra.
+2. Em **Apps → Webhooks** crie um webhook com a URL `https://SEU-SITE/api/webhooks/kiwify` e os eventos
+   **Compra aprovada**, **Compra reembolsada** e **Chargeback**.
+3. Na Vercel defina `KIWIFY_WEBHOOK_TOKEN` (token do webhook) e `CHECKOUT_URL` (link do checkout) e faça um novo deploy.
+
+A assinatura de cada aviso é validada (HMAC-SHA1 do corpo com o token, conforme a
+[documentação oficial](https://docs.kiwify.com.br/api-reference/webhooks/receiving)). O painel master mostra as vendas em
+**Vendas (Kiwify)** e permite liberar acesso manualmente. Para abrir o cadastro sem compra, use `OPEN_SIGNUP=true`.
+
+## Acesso completo
+
+Todas as empresas têm acesso completo a todos os recursos, sem período de avaliação e sem assinatura
 (plano interno único `free`, criado pela migração `002_acesso_gratuito.sql`). A estrutura de planos permanece no
 banco caso um dia você queira voltar a cobrar.
 
@@ -122,7 +137,7 @@ bash scripts/restore.sh /caminho/backups/agendaflex-AAAAMMDD-HHMMSS.dump
 ## Testes
 
 ```bash
-npm test                                     # 32 testes de integração da API (banco real)
+npm test                                     # 39 testes de integração da API (banco real), incluindo vendas Kiwify
 node e2e/e2e.mjs http://localhost:3000       # 17 etapas no navegador (requer servidor rodando com build)
 ```
 

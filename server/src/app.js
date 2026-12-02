@@ -22,6 +22,7 @@ import notifications from './routes/app/notifications.js';
 import billing from './routes/app/billing.js';
 import { handleStripeEvent, verifyStripeSignature } from './services/billing.js';
 import { runReminderJob } from './services/notifications.js';
+import { handleKiwifyEvent, purchaseRequired, verifyKiwifySignature } from './services/kiwify.js';
 
 export function createApp() {
   const app = express();
@@ -53,6 +54,18 @@ export function createApp() {
     res.json({ received: true });
   }));
 
+  // Webhook de vendas da Kiwify (assinatura HMAC-SHA1 do corpo bruto no parâmetro ?signature=)
+  app.post('/api/webhooks/kiwify', express.raw({ type: () => true, limit: '1mb' }), ah(async (req, res) => {
+    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
+    if (!verifyKiwifySignature(raw, req.query.signature, config.kiwifyToken)) {
+      return res.status(401).json({ error: 'Assinatura inválida.' });
+    }
+    let payload;
+    try { payload = JSON.parse(raw.toString('utf8')); } catch { return res.status(400).json({ error: 'JSON inválido.' }); }
+    const result = await handleKiwifyEvent(payload, req.ip);
+    res.json({ received: true, ...result });
+  }));
+
   const api = Router();
   api.use(express.json({ limit: '200kb' }));
   api.use(csrfGuard);
@@ -78,7 +91,7 @@ export function createApp() {
   api.get('/platform', ah(async (_req, res) => {
     const plans = await withSystem((db) => db.many(
       'SELECT code, name, description, price_cents, interval, features, limits, trial_days FROM plans WHERE active AND public ORDER BY sort'));
-    res.json({ name: config.platformName, plans });
+    res.json({ name: config.platformName, plans, purchaseRequired: purchaseRequired(), checkoutUrl: config.checkoutUrl || null });
   }));
 
   api.use('/auth', authRoutes);

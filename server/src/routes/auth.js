@@ -3,7 +3,8 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { config } from '../config.js';
 import { withSystem, withTenant } from '../db.js';
-import { ah, badRequest, conflict, unauthorized } from '../lib/errors.js';
+import { ah, badRequest, conflict, HttpError, unauthorized } from '../lib/errors.js';
+import { claimPurchase, purchaseRequired } from '../services/kiwify.js';
 import { audit } from '../lib/audit.js';
 import { sendMail } from '../lib/mailer.js';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../lib/security.js';
@@ -72,8 +73,17 @@ const signupSchema = z.object({
 r.post('/signup', authLimiter, ah(async (req, res) => {
   const data = signupSchema.parse(req.body);
   const { tenant, user } = await withSystem(async (db) => {
+    // Venda pela Kiwify: o cadastro só é liberado para o e-mail de uma compra aprovada e ainda não utilizada.
+    let purchase = null;
+    if (purchaseRequired()) {
+      purchase = await claimPurchase(db, data.email);
+      if (!purchase) {
+        throw new HttpError(402, 'Compra não encontrada para este e-mail. Use o mesmo e-mail informado na compra. Se acabou de pagar, aguarde alguns minutos e tente novamente.', { field: 'email' });
+      }
+    }
     const out = await provisionTenant(db, data);
-    await audit(db, req, 'tenant.signup', 'tenant', out.tenant.id, { tenantId: out.tenant.id });
+    if (purchase) await db.query('UPDATE purchases SET tenant_id=$2 WHERE id=$1', [purchase.id, out.tenant.id]);
+    await audit(db, req, 'tenant.signup', 'tenant', out.tenant.id, { tenantId: out.tenant.id, orderId: purchase?.order_id });
     return out;
   });
   await createSession(req, res, { kind: 'user', subjectId: user.id, tenantId: tenant.id });

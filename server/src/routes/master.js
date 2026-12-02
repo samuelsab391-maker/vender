@@ -1,6 +1,7 @@
 // Painel master do proprietário da plataforma (separado dos administradores das empresas).
 import { Router } from 'express';
 import { z } from 'zod';
+import { config } from '../config.js';
 import { withSystem } from '../db.js';
 import { ah, badRequest, notFound, unauthorized } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
@@ -44,7 +45,7 @@ r.use(requireMaster);
 
 r.get('/me', (req, res) => res.json({
   admin: { id: req.auth.subjectId, name: req.auth.name, email: req.auth.email },
-  integrations: { email: emailConfigured(), gateway: gatewayEnabled() },
+  integrations: { email: emailConfigured(), gateway: gatewayEnabled(), kiwify: Boolean(config.kiwifyToken), openSignup: config.openSignup },
   featureLabels: FEATURE_LABELS, limitLabels: LIMIT_LABELS,
 }));
 
@@ -308,6 +309,30 @@ r.post('/payments', ah(async (req, res) => {
       await db.query(`UPDATE subscriptions SET status='active', current_period_end=$2 WHERE id=$1`, [sub.id, d.period_end]);
     }
     await audit(db, req, 'master.payment_create', 'subscription_payment', p.id, { tenantId: d.tenant_id, amount: d.amount_cents });
+    return p;
+  });
+  res.status(201).json(row);
+}));
+
+// Vendas (Kiwify) ------------------------------------------------------------------------
+r.get('/purchases', ah(async (req, res) => {
+  const q = z.object({ search: z.string().max(100).optional() }).parse(req.query);
+  res.json(await sys((db) => db.many(`
+    SELECT p.id, p.provider, p.order_id, p.status, p.email, p.customer_name, p.product_name, p.created_at, p.updated_at,
+           t.id AS tenant_id, t.name AS tenant_name, t.slug AS tenant_slug
+      FROM purchases p LEFT JOIN tenants t ON t.id = p.tenant_id
+     WHERE ($1::text IS NULL OR p.email::text ILIKE '%'||$1||'%' OR p.order_id ILIKE '%'||$1||'%' OR p.customer_name ILIKE '%'||$1||'%')
+     ORDER BY p.created_at DESC LIMIT 500`, [q.search || null])));
+}));
+
+/** Liberação manual (ex.: cliente usou outro e-mail na compra, venda fora da Kiwify). */
+r.post('/purchases', ah(async (req, res) => {
+  const d = z.object({ email: v.email, customer_name: v.optText(120), note: v.optText(200) }).parse(req.body);
+  const row = await sys(async (db) => {
+    const p = await db.one(
+      `INSERT INTO purchases (provider, order_id, status, email, customer_name, raw) VALUES ('manual', $1, 'paid', $2, $3, $4) RETURNING *`,
+      [`manual-${Date.now()}`, d.email, d.customer_name, { note: d.note, by: req.auth.email }]);
+    await audit(db, req, 'master.purchase_manual', 'purchase', p.id, { email: d.email });
     return p;
   });
   res.status(201).json(row);

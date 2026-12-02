@@ -6,6 +6,8 @@ import { api, ApiError, qs } from '../../lib/api'
 import { typingPhone } from '../../lib/format'
 import { Button, cx, Input } from '../../components/ui'
 import { AuthCard } from './shared'
+import { usePlatform } from '../../lib/platform'
+import { ShoppingCart } from 'lucide-react'
 
 const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50)
@@ -13,6 +15,7 @@ const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
 export default function Signup() {
   const nav = useNavigate()
   const qc = useQueryClient()
+  const platform = usePlatform().data
   const [f, setF] = useState({ companyName: '', slug: '', ownerName: '', email: '', phone: '', password: '', acceptTerms: false })
   const [slugTouched, setSlugTouched] = useState(false)
   const [slugState, setSlugState] = useState<{ available: boolean; reason: string | null } | null>(null)
@@ -47,6 +50,14 @@ export default function Signup() {
     <AuthCard title="Cadastre sua empresa" subtitle="Crie seu ambiente exclusivo em menos de um minuto."
       footer={<>Já tem conta? <Link to="/login" className="font-semibold text-brand">Entrar</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
+        {platform?.purchaseRequired && (
+          <div className="rounded-brand-sm border border-brand/30 bg-brand/5 p-3 text-sm">
+            <p>Use <b>o mesmo e-mail informado na compra</b>. Cada compra libera o cadastro de uma empresa.</p>
+            {platform.checkoutUrl && (
+              <a href={platform.checkoutUrl} className="mt-2 inline-flex items-center gap-1 font-semibold text-brand"><ShoppingCart className="h-4 w-4" />Ainda não comprou? Adquira aqui</a>
+            )}
+          </div>
+        )}
         <Input label="Nome da empresa" value={f.companyName} onChange={(e) => set('companyName', e.target.value)} error={errors.companyName} required />
         <div>
           <Input label="Endereço da sua página de agendamento" value={f.slug} error={errors.slug}

@@ -1,12 +1,14 @@
 // Testes de integração ponta a ponta da API (banco real PostgreSQL).
 // Executar: npm test  (o banco precisa estar migrado)
 process.env.NODE_ENV = 'test';
+process.env.OPEN_SIGNUP = 'true'; // esta suíte testa o sistema com cadastro aberto (vendas: ver kiwify.test.js)
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DateTime } from 'luxon';
-import { createApp } from '../src/app.js';
-import { pool, withSystem, withTenant } from '../src/db.js';
-import { hashPassword, randomToken, sha256 } from '../src/lib/security.js';
+// imports dinâmicos: garantem que as variáveis acima valham antes de a configuração ser carregada
+const { createApp } = await import('../src/app.js');
+const { pool, withSystem, withTenant } = await import('../src/db.js');
+const { hashPassword, randomToken, sha256 } = await import('../src/lib/security.js');
 
 let server; let base;
 const run = Date.now().toString(36);

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BarChart3, Bell, CalendarDays, Palette, ShieldCheck, Smartphone, Users, Wallet } from 'lucide-react'
 import { Logo, PLATFORM, PlatformShell } from './shared'
+import { usePlatform } from '../../lib/platform'
 
 const FEATURES = [
   { icon: Palette, title: 'Sua marca em tudo', text: 'Logotipo, cores, tipografia, botões e tema aplicados no painel e na página de agendamento.' },
@@ -15,6 +16,8 @@ const FEATURES = [
 
 
 export default function Landing() {
+  const p = usePlatform().data
+  const buy = p?.purchaseRequired && p.checkoutUrl ? p.checkoutUrl : null
   return (
     <PlatformShell>
       <header className="sticky top-0 z-20 border-b border-ink/5 bg-surface/80 backdrop-blur">
@@ -22,7 +25,7 @@ export default function Landing() {
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link to="/login" className="btn btn-ghost">Entrar</Link>
-            <Link to="/cadastro" className="btn btn-primary">Criar conta</Link>
+            {buy ? <a href={buy} className="btn btn-primary">Comprar acesso</a> : <Link to="/cadastro" className="btn btn-primary">Criar conta</Link>}
           </nav>
         </div>
       </header>
@@ -39,7 +42,9 @@ export default function Landing() {
               Agenda, clientes, equipe, financeiro e página de agendamento online — tudo personalizado com sua marca, suas cores e seus serviços.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Criar minha conta</Link>
+              {buy ? <a href={buy} className="btn btn-primary px-6 py-3 text-base">Comprar acesso</a>
+                : <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Criar minha conta</Link>}
+              {buy && <Link to="/cadastro" className="btn btn-secondary px-6 py-3 text-base">Já comprei — criar conta</Link>}
               <a href="#recursos" className="btn btn-secondary px-6 py-3 text-base">Ver recursos</a>
             </div>
           </div>

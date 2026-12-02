@@ -33,6 +33,7 @@ const MasterDashboard = lazy(() => import('./pages/master/MasterDashboard'))
 const MasterTenants = lazy(() => import('./pages/master/MasterTenants'))
 const MasterTenant = lazy(() => import('./pages/master/MasterTenant'))
 const MasterAudit = lazy(() => import('./pages/master/MasterAudit'))
+const MasterSales = lazy(() => import('./pages/master/MasterSales'))
 
 /** Bloqueia telas sem a permissão necessária (o servidor também valida). */
 function Guard({ perm, children }: { perm: string; children: ReactNode }) {
@@ -81,6 +82,7 @@ export default function App() {
           <Route index element={<MasterDashboard />} />
           <Route path="empresas" element={<MasterTenants />} />
           <Route path="empresas/:id" element={<MasterTenant />} />
+          <Route path="vendas" element={<MasterSales />} />
           <Route path="atividades" element={<MasterAudit />} />
         </Route>
         <Route path="*" element={<NotFound />} />

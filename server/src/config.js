@@ -46,6 +46,10 @@ export const config = {
   platformName: env.PLATFORM_NAME || 'AgendaFlex',
   encryptionKey: env.APP_ENCRYPTION_KEY || '',
   cronSecret: env.CRON_SECRET || '',
+  // Vendas: com OPEN_SIGNUP=true qualquer pessoa cria conta; caso contrário, só quem comprou na Kiwify.
+  openSignup: env.OPEN_SIGNUP === 'true',
+  kiwifyToken: env.KIWIFY_WEBHOOK_TOKEN || '',
+  checkoutUrl: env.CHECKOUT_URL || '',
   smtp: {
     host: env.SMTP_HOST,
     port: Number(env.SMTP_PORT || 587),
