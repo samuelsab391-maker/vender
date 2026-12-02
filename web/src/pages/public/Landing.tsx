@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BarChart3, Bell, CalendarDays, Check, Palette, ShieldCheck, Smartphone, Users, Wallet } from 'lucide-react'
+import { BarChart3, Bell, CalendarDays, Palette, ShieldCheck, Smartphone, Users, Wallet } from 'lucide-react'
 import { Logo, PLATFORM, PlatformShell } from './shared'
 
 const FEATURES = [
@@ -39,10 +39,9 @@ export default function Landing() {
               Agenda, clientes, equipe, financeiro e página de agendamento online — tudo personalizado com sua marca, suas cores e seus serviços.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Criar conta grátis</Link>
+              <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Criar minha conta</Link>
               <a href="#recursos" className="btn btn-secondary px-6 py-3 text-base">Ver recursos</a>
             </div>
-            <p className="mt-4 text-sm muted">Gratuito, sem cartão de crédito e sem mensalidade.</p>
           </div>
           <div className="relative">
             <div className="card overflow-hidden p-0 shadow-xl">
@@ -79,17 +78,6 @@ export default function Landing() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h2 className="text-3xl font-bold">100% gratuito</h2>
-        <p className="mx-auto mt-2 max-w-2xl muted">Todos os recursos liberados para o seu negócio, sem período de avaliação, sem cartão de crédito e sem mensalidade.</p>
-        <ul className="mx-auto mt-6 grid max-w-2xl gap-2 text-left text-sm sm:grid-cols-2">
-          {['Agenda e página de agendamento online', 'Clientes, serviços e equipe ilimitados', 'Personalização visual completa', 'Financeiro e relatórios', 'Notificações por WhatsApp', 'Permissões por perfil de acesso'].map((t) => (
-            <li key={t} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />{t}</li>
-          ))}
-        </ul>
-        <Link to="/cadastro" className="btn btn-primary mt-8 px-6 py-3 text-base">Criar minha conta grátis</Link>
       </section>
 
       <footer className="border-t border-ink/10 py-8 text-center text-sm muted">

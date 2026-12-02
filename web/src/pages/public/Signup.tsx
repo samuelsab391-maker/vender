@@ -44,7 +44,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthCard title="Cadastre sua empresa" subtitle="Crie seu ambiente exclusivo em menos de um minuto. É grátis."
+    <AuthCard title="Cadastre sua empresa" subtitle="Crie seu ambiente exclusivo em menos de um minuto."
       footer={<>Já tem conta? <Link to="/login" className="font-semibold text-brand">Entrar</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Input label="Nome da empresa" value={f.companyName} onChange={(e) => set('companyName', e.target.value)} error={errors.companyName} required />
