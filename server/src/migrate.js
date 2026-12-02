@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
-import { APP_ROLE, config } from './config.js';
+import { APP_ROLE, config, DB_SCHEMA } from './config.js';
 
 const url = config.databaseUrlOwner;
 if (!url) throw new Error('Configure DATABASE_URL_OWNER (ou DATABASE_URL_UNPOOLED / DATABASE_URL) para migrar.');
@@ -29,6 +29,9 @@ try {
   // Em alguns provedores (ex.: Neon) o dono precisa pertencer ao papel para conceder privilégios
   await client.query(`GRANT ${APP_ROLE} TO current_user`).catch(() => {});
 
+  await client.query(`CREATE SCHEMA IF NOT EXISTS ${DB_SCHEMA}`);
+  await client.query(`SET search_path TO ${DB_SCHEMA}, public`);
+  console.log(`Schema: ${DB_SCHEMA}`);
   await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
   const done = new Set((await client.query('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
@@ -51,9 +54,9 @@ try {
   }
 
   // Privilégios do papel da aplicação (idempotente)
-  await client.query(`GRANT USAGE ON SCHEMA public TO ${APP_ROLE}`);
-  await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${APP_ROLE}`);
-  await client.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${APP_ROLE}`);
+  await client.query(`GRANT USAGE ON SCHEMA ${DB_SCHEMA}, public TO ${APP_ROLE}`);
+  await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${DB_SCHEMA} TO ${APP_ROLE}`);
+  await client.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${DB_SCHEMA} TO ${APP_ROLE}`);
   await client.query(`REVOKE UPDATE, DELETE ON audit_logs FROM ${APP_ROLE}`); // auditoria imutável para a aplicação
   await client.query(`REVOKE ALL ON schema_migrations FROM ${APP_ROLE}`);
 

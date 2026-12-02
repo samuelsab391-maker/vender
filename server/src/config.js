@@ -6,6 +6,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 load({ path: path.resolve(here, '../../.env'), quiet: true });
 
 export const APP_ROLE = process.env.APP_DB_ROLE || 'agenda_app';
+// Schema próprio: o sistema convive com outras tabelas no mesmo banco sem conflito.
+export const DB_SCHEMA = process.env.DB_SCHEMA || 'agendaflex';
+if (!/^[a-z_][a-z0-9_]{0,62}$/.test(DB_SCHEMA) || !/^[a-z_][a-z0-9_]{0,62}$/.test(APP_ROLE)) {
+  throw new Error('DB_SCHEMA/APP_DB_ROLE inválidos (use letras minúsculas, números e _).');
+}
 
 /** Troca usuário/senha de uma URL Postgres (usado para derivar a conexão do papel da aplicação). */
 function withUser(url, user, password) {

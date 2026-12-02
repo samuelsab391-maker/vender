@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { config } from './config.js';
+import { config, DB_SCHEMA } from './config.js';
 
 // DATE (sem fuso) volta como string 'YYYY-MM-DD', evitando deslocamentos de fuso horário.
 pg.types.setTypeParser(1082, (v) => v);
@@ -50,6 +50,8 @@ async function run(fn, settings) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // search_path por transação (compatível com poolers como o do Neon/PgBouncer)
+    await client.query(`SELECT set_config('search_path', $1, true)`, [`${DB_SCHEMA}, public`]);
     for (const [k, v] of settings) {
       await client.query('SELECT set_config($1, $2, true)', [k, v]);
     }
