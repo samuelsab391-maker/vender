@@ -21,7 +21,7 @@ const NAV: { section?: string; items: Item[] }[] = [
     { to: '/app/equipe', label: 'Equipe e horários', icon: Users, perm: 'staff.manage' },
     { to: '/app/financeiro', label: 'Financeiro', icon: Wallet, perm: 'finance.view', feature: 'finance' },
     { to: '/app/relatorios', label: 'Relatórios', icon: BarChart3, perm: 'reports.view', feature: 'reports' },
-    { to: '/app/notificacoes', label: 'Notificações', icon: Bell, perm: 'notifications.manage' },
+    { to: '/app/notificacoes', label: 'Mensagens WhatsApp', icon: Bell, perm: 'notifications.manage' },
   ] },
   { section: 'Empresa', items: [
     { to: '/app/personalizar', label: 'Personalizar minha empresa', icon: Palette, perm: 'branding.manage' },

@@ -8,7 +8,7 @@ const FEATURES = [
   { icon: Smartphone, title: 'Agendamento online 24h', text: 'Seus clientes agendam pelo celular em poucos toques, sem precisar criar conta.' },
   { icon: Users, title: 'Equipe e permissões', text: 'Horários individuais, serviços por profissional e níveis de acesso personalizáveis.' },
   { icon: Wallet, title: 'Financeiro integrado', text: 'Pagamentos ligados aos atendimentos, despesas, valores pendentes e relatórios.' },
-  { icon: Bell, title: 'WhatsApp oficial', text: 'Confirmações, lembretes e avisos pela API oficial do WhatsApp Business (Meta).' },
+  { icon: Bell, title: 'Mensagens no WhatsApp', text: 'Confirmações, lembretes e avisos prontos para enviar ao cliente com um toque.' },
   { icon: BarChart3, title: 'Indicadores', text: 'Faturamento, cancelamentos, horários mais movimentados e desempenho da equipe.' },
   { icon: ShieldCheck, title: 'Segurança de verdade', text: 'Dados isolados por empresa no banco de dados, sessões seguras e registro de atividades.' },
 ]

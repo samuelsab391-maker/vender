@@ -118,7 +118,7 @@ export default function AppointmentDetails({ id, onClose, onReschedule }: { id: 
             </Select>
             <MessageCircle className="hidden h-4 w-4 text-emerald-600 sm:block" />
           </div>
-          <p className="-mt-3 text-xs muted">Abre o WhatsApp com a mensagem do modelo preenchida (envio manual pelo wa.me).</p>
+          <p className="-mt-3 text-xs muted">Abre o WhatsApp com a mensagem já preenchida — é só tocar em enviar.</p>
 
           {feature('finance') && can('finance.manage') && a.status !== 'canceled' && (
             <div className="rounded-brand-sm border border-ink/10 p-3">

@@ -99,10 +99,10 @@ e a aplicação exige `APP_ENCRYPTION_KEY` válida.
 | Integração | Como ativar | Sem configuração |
 |---|---|---|
 | **E-mail (recuperação de senha)** | `SMTP_*` no `.env` | Em desenvolvimento o link aparece no log do servidor; em produção o e-mail não é enviado e o painel master mostra o aviso |
-| **WhatsApp Business (Cloud API oficial da Meta)** | Cada empresa informa *Phone Number ID* e token em **Notificações** (token guardado com AES-256-GCM). Para mensagens fora da janela de 24h, cadastre templates aprovados na Meta com 6 variáveis: cliente, serviço, profissional, data, hora, empresa | Nada é enviado automaticamente. O botão "Enviar pelo WhatsApp" abre o `wa.me` com o texto do modelo para envio manual |
+| **WhatsApp** | Na agenda, “Enviar mensagem pelo WhatsApp” abre o WhatsApp do atendente com o texto pronto (link oficial wa.me). Os textos são editados em **Mensagens WhatsApp** | — |
 | **Cobrança recorrente (Stripe)** | `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`; webhook em `POST /api/webhooks/stripe` (eventos `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`) | Assinaturas e pagamentos são geridos manualmente no painel master |
 
-Lembretes de WhatsApp: no servidor próprio, um job interno roda a cada 5 minutos; na Vercel, o Vercel Cron chama `/api/cron/reminders`.
+O código de envio automático pela WhatsApp Cloud API permanece no servidor, mas a configuração foi retirada da interface.
 
 ## Acesso gratuito
 
