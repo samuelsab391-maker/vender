@@ -114,7 +114,7 @@ r.get('/tenants/:id', ah(async (req, res) => {
 r.post('/tenants', ah(async (req, res) => {
   const d = z.object({
     companyName: v.name, slug: v.slug, ownerName: v.name, email: v.email, password: v.password,
-    phone: v.phone.optional(), planCode: z.string(),
+    phone: v.phone.optional(),
   }).parse(req.body);
   const out = await sys(async (db) => {
     const { tenant } = await provisionTenant(db, d);
@@ -128,19 +128,12 @@ r.put('/tenants/:id', ah(async (req, res) => {
   const id = v.uuid.parse(req.params.id);
   const d = z.object({
     name: v.name, slug: v.slug, email: v.email.nullable().optional(), phone: z.string().max(20).nullable().optional(),
-    planCode: z.string(),
   }).parse(req.body);
   await sys(async (db) => {
-    const plan = await db.one('SELECT * FROM plans WHERE code=$1', [d.planCode]);
-    if (!plan) throw badRequest('Plano inválido.');
-    const prev = await db.one('SELECT plan_id FROM tenants WHERE id=$1', [id]);
-    if (!prev) throw notFound();
-    await db.query('UPDATE tenants SET name=$2, slug=$3, email=$4, phone=$5, plan_id=$6 WHERE id=$1',
-      [id, d.name, d.slug, d.email ?? null, d.phone ?? null, plan.id]);
-    if (prev.plan_id !== plan.id) {
-      await db.query(`UPDATE subscriptions SET plan_id=$2, price_cents=$3 WHERE tenant_id=$1 AND status <> 'canceled'`, [id, plan.id, plan.price_cents]);
-    }
-    await audit(db, req, 'master.tenant_update', 'tenant', id, { tenantId: id, plan: d.planCode });
+    const t = await db.one('UPDATE tenants SET name=$2, slug=$3, email=$4, phone=$5 WHERE id=$1 RETURNING id',
+      [id, d.name, d.slug, d.email ?? null, d.phone ?? null]);
+    if (!t) throw notFound();
+    await audit(db, req, 'master.tenant_update', 'tenant', id, { tenantId: id });
   });
   res.json({ ok: true });
 }));

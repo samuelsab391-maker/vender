@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Lock, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { CalendarDays, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import { useSession } from '../../lib/auth'
 import { useServices, useStaff } from '../../lib/queries'
@@ -13,21 +13,16 @@ import {
 } from '../../components/ui'
 
 export default function StaffPage() {
-  const { me, feature } = useSession()
   const q = useStaff()
   const [edit, setEdit] = useState<Partial<Staff> | null>(null)
   if (q.isLoading) return <Loading />
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const list = q.data ?? []
-  const max = me.plan.limits.max_staff
   const activeCount = list.filter((s) => s.active).length
-  const atLimit = activeCount >= max
   return (
     <div>
-      <PageHeader title="Equipe e horários" subtitle={`${activeCount} de ${max} profissional(is) ativo(s) no plano ${me.plan.name}`}
-        actions={atLimit
-          ? <Link to="/app/assinatura" className="btn btn-secondary"><Lock className="h-4 w-4" />{feature('staff') ? 'Limite atingido — ampliar plano' : 'Equipe disponível no plano Profissional'}</Link>
-          : <Button onClick={() => setEdit({})}><Plus className="h-4 w-4" />Novo profissional</Button>} />
+      <PageHeader title="Equipe e horários" subtitle={`${activeCount} profissional(is) ativo(s)`}
+        actions={<Button onClick={() => setEdit({})}><Plus className="h-4 w-4" />Novo profissional</Button>} />
       {!list.length ? <Card><Empty icon={<Users className="h-6 w-6" />} title="Nenhum profissional" /></Card> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((s) => {

@@ -104,11 +104,11 @@ e a aplicação exige `APP_ENCRYPTION_KEY` válida.
 
 Lembretes de WhatsApp: no servidor próprio, um job interno roda a cada 5 minutos; na Vercel, o Vercel Cron chama `/api/cron/reminders`.
 
-## Planos
+## Acesso gratuito
 
-Básico, Profissional e Premium são criados pela migração e **editáveis no painel master** (preço, recursos, limites,
-dias de avaliação). Recursos e limites são verificados no servidor: equipe, relatórios, notificações, financeiro,
-recursos avançados (auditoria, relatórios completos), permissões personalizadas e agendamentos recorrentes.
+Todas as empresas têm acesso gratuito e completo a todos os recursos, sem período de avaliação e sem cobrança
+(plano interno único `free`, criado pela migração `002_acesso_gratuito.sql`). A estrutura de planos permanece no
+banco caso um dia você queira voltar a cobrar.
 
 ## Backup e recuperação
 
@@ -127,8 +127,8 @@ node e2e/e2e.mjs http://localhost:3000       # 17 etapas no navegador (requer se
 ```
 
 Cobrem: cadastro de duas empresas, personalização isolada, profissionais e serviços por empresa, agendamento,
-conflitos (inclusive concorrência), persistência, permissões por perfil, limites de plano, celular (sem
-transbordo horizontal), isolamento por ID e por RLS, painel master (bloqueio, plano, exclusão segura), CSRF,
+conflitos (inclusive concorrência), persistência, permissões por perfil, acesso gratuito completo, celular (sem
+transbordo horizontal), isolamento por ID e por RLS, painel master (bloqueio, edição, exclusão segura), CSRF,
 upload seguro e redefinição de senha.
 
 ## Segurança — resumo

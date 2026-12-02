@@ -1,8 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Bell, CalendarDays, Check, Palette, ShieldCheck, Smartphone, Users, Wallet } from 'lucide-react'
-import { api } from '../../lib/api'
-import { money } from '../../lib/format'
 import { Logo, PLATFORM, PlatformShell } from './shared'
 
 const FEATURES = [
@@ -16,20 +13,14 @@ const FEATURES = [
   { icon: ShieldCheck, title: 'Segurança de verdade', text: 'Dados isolados por empresa no banco de dados, sessões seguras e registro de atividades.' },
 ]
 
-const FEATURE_NAMES: Record<string, string> = {
-  staff: 'Múltiplos profissionais', reports: 'Relatórios', notifications: 'Notificações WhatsApp', finance: 'Financeiro',
-  advanced: 'Recursos avançados', custom_permissions: 'Permissões personalizadas', recurring: 'Agendamentos recorrentes',
-}
 
 export default function Landing() {
-  const { data } = useQuery({ queryKey: ['platform'], queryFn: () => api.get('/platform') })
   return (
     <PlatformShell>
       <header className="sticky top-0 z-20 border-b border-ink/5 bg-surface/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-2">
-            <a href="#planos" className="btn btn-ghost hidden sm:inline-flex">Planos</a>
             <Link to="/login" className="btn btn-ghost">Entrar</Link>
             <Link to="/cadastro" className="btn btn-primary">Criar conta</Link>
           </nav>
@@ -48,10 +39,10 @@ export default function Landing() {
               Agenda, clientes, equipe, financeiro e página de agendamento online — tudo personalizado com sua marca, suas cores e seus serviços.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Começar avaliação gratuita</Link>
+              <Link to="/cadastro" className="btn btn-primary px-6 py-3 text-base">Criar conta grátis</Link>
               <a href="#recursos" className="btn btn-secondary px-6 py-3 text-base">Ver recursos</a>
             </div>
-            <p className="mt-4 text-sm muted">Sem cartão de crédito para testar. Cancele quando quiser.</p>
+            <p className="mt-4 text-sm muted">Gratuito, sem cartão de crédito e sem mensalidade.</p>
           </div>
           <div className="relative">
             <div className="card overflow-hidden p-0 shadow-xl">
@@ -90,28 +81,15 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="planos" className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-center text-3xl font-bold">Planos</h2>
-        <p className="mt-2 text-center muted">Comece com o período de avaliação e mude de plano quando quiser.</p>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {(data?.plans ?? []).map((p: any, i: number) => (
-            <div key={p.code} className={`card flex flex-col p-6 ${i === 1 ? 'ring-2 ring-brand' : ''}`}>
-              {i === 1 && <span className="badge mb-3 self-start bg-brand text-white">Mais escolhido</span>}
-              <h3 className="text-lg font-semibold">{p.name}</h3>
-              <p className="mt-1 text-sm muted">{p.description}</p>
-              <p className="mt-4 text-3xl font-extrabold">{money(p.price_cents)}<span className="text-sm font-normal muted">/{p.interval === 'year' ? 'ano' : 'mês'}</span></p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm">
-                <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />Agenda, clientes e serviços</li>
-                <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />Personalização visual completa</li>
-                {Object.entries(p.features).filter(([, v]) => v).map(([k]) => (
-                  <li key={k} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />{FEATURE_NAMES[k] ?? k}</li>
-                ))}
-                <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />Até {p.limits.max_staff} profissional(is) e {p.limits.max_appointments_month.toLocaleString('pt-BR')} agendamentos/mês</li>
-              </ul>
-              <Link to={`/cadastro?plano=${p.code}`} className={`btn mt-6 ${i === 1 ? 'btn-primary' : 'btn-secondary'}`}>Começar com {p.name}</Link>
-            </div>
+      <section className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <h2 className="text-3xl font-bold">100% gratuito</h2>
+        <p className="mx-auto mt-2 max-w-2xl muted">Todos os recursos liberados para o seu negócio, sem período de avaliação, sem cartão de crédito e sem mensalidade.</p>
+        <ul className="mx-auto mt-6 grid max-w-2xl gap-2 text-left text-sm sm:grid-cols-2">
+          {['Agenda e página de agendamento online', 'Clientes, serviços e equipe ilimitados', 'Personalização visual completa', 'Financeiro e relatórios', 'Notificações por WhatsApp', 'Permissões por perfil de acesso'].map((t) => (
+            <li key={t} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-brand" />{t}</li>
           ))}
-        </div>
+        </ul>
+        <Link to="/cadastro" className="btn btn-primary mt-8 px-6 py-3 text-base">Criar minha conta grátis</Link>
       </section>
 
       <footer className="border-t border-ink/10 py-8 text-center text-sm muted">

@@ -22,23 +22,24 @@ export const authLimiter = rateLimit({
 const r = Router();
 
 /** Provisiona uma empresa completa (usado no cadastro e no painel master). */
-export async function provisionTenant(db, { companyName, slug, ownerName, email, password, phone, planCode }) {
+export const FREE_PLAN = 'free';
+
+/** Toda empresa recebe o acesso gratuito completo (sem período de avaliação). */
+export async function provisionTenant(db, { companyName, slug, ownerName, email, password, phone }) {
   if (v.RESERVED_SLUGS.has(slug)) throw badRequest('Este endereço é reservado. Escolha outro.', { field: 'slug' });
   if (await db.one('SELECT 1 FROM tenants WHERE slug=$1', [slug])) throw conflict('Este endereço já está em uso.', { field: 'slug' });
   if (await db.one('SELECT 1 FROM users WHERE email=$1', [email])) throw conflict('Este e-mail já possui cadastro.', { field: 'email' });
-  const plan = await db.one('SELECT * FROM plans WHERE code=$1 AND active', [planCode]);
-  if (!plan) throw badRequest('Plano inválido.');
+  const plan = await db.one('SELECT * FROM plans WHERE code=$1', [FREE_PLAN]);
+  if (!plan) throw new Error('Plano gratuito ausente — execute as migrações.');
 
   const tenant = await db.one(
     `INSERT INTO tenants (slug, name, email, phone, plan_id, branding, settings)
      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
     [slug, companyName, email, phone ?? null, plan.id, JSON.stringify(DEFAULT_BRANDING), JSON.stringify(DEFAULT_SETTINGS)],
   );
-  const trialEnds = new Date(Date.now() + plan.trial_days * 864e5);
   await db.query(
-    `INSERT INTO subscriptions (tenant_id, plan_id, status, price_cents, trial_ends_at, current_period_end)
-     VALUES ($1,$2,$3,$4,$5,$5)`,
-    [tenant.id, plan.id, plan.trial_days > 0 ? 'trialing' : 'active', plan.price_cents, trialEnds],
+    `INSERT INTO subscriptions (tenant_id, plan_id, status, price_cents) VALUES ($1,$2,'active',0)`,
+    [tenant.id, plan.id],
   );
   const staff = await db.one(
     `INSERT INTO staff (tenant_id, name, email, phone) VALUES ($1,$2,$3,$4) RETURNING id`,
@@ -65,7 +66,6 @@ const signupSchema = z.object({
   email: v.email,
   password: v.password,
   phone: v.phone.optional(),
-  planCode: z.string().default('basic'),
   acceptTerms: z.literal(true, { message: 'É necessário aceitar os termos de uso.' }),
 });
 
@@ -73,7 +73,7 @@ r.post('/signup', authLimiter, ah(async (req, res) => {
   const data = signupSchema.parse(req.body);
   const { tenant, user } = await withSystem(async (db) => {
     const out = await provisionTenant(db, data);
-    await audit(db, req, 'tenant.signup', 'tenant', out.tenant.id, { tenantId: out.tenant.id, plan: data.planCode });
+    await audit(db, req, 'tenant.signup', 'tenant', out.tenant.id, { tenantId: out.tenant.id });
     return out;
   });
   await createSession(req, res, { kind: 'user', subjectId: user.id, tenantId: tenant.id });

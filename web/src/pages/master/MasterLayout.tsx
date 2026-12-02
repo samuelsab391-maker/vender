@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, ClipboardList, CreditCard, Layers, LayoutDashboard, LogOut, Menu, ShieldAlert, X } from 'lucide-react'
+import { Building2, ClipboardList, LayoutDashboard, LogOut, Menu, ShieldAlert, X } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import { ThemeRoot } from '../../components/ThemeRoot'
 import { cx, ErrorState, Loading } from '../../components/ui'
@@ -21,8 +21,6 @@ export function useMaster() {
 const NAV = [
   { to: '/master', label: 'Visão geral', icon: LayoutDashboard, end: true },
   { to: '/master/empresas', label: 'Empresas', icon: Building2 },
-  { to: '/master/planos', label: 'Planos e limites', icon: Layers },
-  { to: '/master/cobranca', label: 'Assinaturas e pagamentos', icon: CreditCard },
   { to: '/master/atividades', label: 'Auditoria', icon: ClipboardList },
 ]
 
@@ -61,9 +59,9 @@ export default function MasterLayout() {
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-ink/10 bg-surface px-4 py-3 lg:hidden">
           <button onClick={() => setOpen(true)} aria-label="Menu"><Menu className="h-5 w-5" /></button><p className="font-semibold">Painel Master</p>
         </header>
-        {(!q.data.integrations.email || !q.data.integrations.gateway) && (
+        {!q.data.integrations.email && (
           <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-800">
-            Integrações pendentes: {!q.data.integrations.email && 'SMTP (e-mails de recuperação de senha) '}{!q.data.integrations.gateway && '· Gateway de pagamento (cobrança recorrente — assinaturas geridas manualmente)'}. Configure no arquivo .env do servidor.
+            E-mail (SMTP) não configurado: os e-mails de recuperação de senha não são enviados. Configure as variáveis SMTP_* na hospedagem.
           </div>
         )}
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"><Outlet /></main>

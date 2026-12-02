@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { api, ApiError, qs } from '../../lib/api'
-import { money, typingPhone } from '../../lib/format'
+import { typingPhone } from '../../lib/format'
 import { Button, cx, Input } from '../../components/ui'
 import { AuthCard } from './shared'
 
@@ -11,11 +11,9 @@ const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50)
 
 export default function Signup() {
-  const [sp] = useSearchParams()
   const nav = useNavigate()
   const qc = useQueryClient()
-  const { data: platform } = useQuery({ queryKey: ['platform'], queryFn: () => api.get('/platform') })
-  const [f, setF] = useState({ companyName: '', slug: '', ownerName: '', email: '', phone: '', password: '', planCode: sp.get('plano') ?? 'basic', acceptTerms: false })
+  const [f, setF] = useState({ companyName: '', slug: '', ownerName: '', email: '', phone: '', password: '', acceptTerms: false })
   const [slugTouched, setSlugTouched] = useState(false)
   const [slugState, setSlugState] = useState<{ available: boolean; reason: string | null } | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -46,7 +44,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthCard title="Cadastre sua empresa" subtitle="Crie seu ambiente exclusivo em menos de um minuto."
+    <AuthCard title="Cadastre sua empresa" subtitle="Crie seu ambiente exclusivo em menos de um minuto. É grátis."
       footer={<>Já tem conta? <Link to="/login" className="font-semibold text-brand">Entrar</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Input label="Nome da empresa" value={f.companyName} onChange={(e) => set('companyName', e.target.value)} error={errors.companyName} required />
@@ -65,19 +63,6 @@ export default function Signup() {
         </div>
         <Input label="Senha" type="password" value={f.password} onChange={(e) => set('password', e.target.value)} error={errors.password}
           hint="Mínimo de 8 caracteres, com letras e números." autoComplete="new-password" />
-        <div>
-          <span className="label">Plano</span>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {(platform?.plans ?? []).map((p: any) => (
-              <button type="button" key={p.code} onClick={() => set('planCode', p.code)}
-                className={cx('rounded-brand-sm border p-3 text-left text-sm transition', f.planCode === p.code ? 'border-brand bg-brand/5 ring-1 ring-brand' : 'border-ink/15 hover:border-ink/30')}>
-                <span className="block font-semibold">{p.name}</span>
-                <span className="text-xs muted">{money(p.price_cents)}/mês</span>
-              </button>
-            ))}
-          </div>
-          <p className="mt-1 text-xs muted">Todos os planos incluem período de avaliação gratuito.</p>
-        </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1 accent-[rgb(var(--primary))]" checked={f.acceptTerms} onChange={(e) => set('acceptTerms', e.target.checked)} />
           <span>Li e aceito os termos de uso e a política de privacidade.</span>

@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, Search } from 'lucide-react'
 import { api, ApiError, qs } from '../../lib/api'
 import { fmtDate, typingPhone } from '../../lib/format'
-import { Badge, Button, Card, Empty, ErrorState, Input, Loading, Modal, PageHeader, Select, useToast } from '../../components/ui'
+import { Badge, Button, Card, Empty, ErrorState, Input, Loading, Modal, PageHeader, useToast } from '../../components/ui'
 
 export const TSTATUS: Record<string, { label: string; cls: string }> = {
   active: { label: 'Ativa', cls: 'bg-emerald-500/15 text-emerald-600' }, blocked: { label: 'Bloqueada', cls: 'bg-red-500/15 text-red-600' },
   deleted: { label: 'Excluída', cls: 'bg-zinc-500/15 text-zinc-500' },
 }
-const SUB: Record<string, string> = { trialing: 'Avaliação', active: 'Ativa', past_due: 'Pendente', canceled: 'Cancelada' }
 
 export default function MasterTenants() {
   const [search, setSearch] = useState('')
@@ -29,11 +28,11 @@ export default function MasterTenants() {
       <Card className="overflow-hidden">
         {q.isLoading ? <Loading /> : q.error ? <ErrorState error={q.error} /> : !q.data!.length ? <Empty title="Nenhuma empresa encontrada" /> : (
           <div className="table-wrap"><table className="table">
-            <thead><tr><th>Empresa</th><th>Plano</th><th>Assinatura</th><th>Usuários</th><th>Agend. (mês)</th><th>Clientes</th><th>Criada em</th><th>Status</th></tr></thead>
+            <thead><tr><th>Empresa</th><th>Usuários</th><th>Agend. (mês)</th><th>Clientes</th><th>Criada em</th><th>Status</th></tr></thead>
             <tbody>{q.data!.map((t) => (
               <tr key={t.id}>
                 <td><Link to={`/master/empresas/${t.id}`} className="font-medium hover:text-brand">{t.name}</Link><p className="text-xs muted">/{t.slug}</p></td>
-                <td>{t.plan_name}</td><td>{SUB[t.subscription_status] ?? '—'}</td><td>{t.users}</td>
+                <td>{t.users}</td>
                 <td>{t.appointments_month} <span className="text-xs muted">/ {t.appointments}</span></td><td>{t.clients}</td>
                 <td className="whitespace-nowrap">{fmtDate(t.created_at, 'America/Sao_Paulo')}</td>
                 <td><Badge className={TSTATUS[t.status].cls}>{TSTATUS[t.status].label}</Badge></td>
@@ -50,8 +49,7 @@ export default function MasterTenants() {
 function CreateTenant({ open, onClose }: { open: boolean; onClose: () => void }) {
   const toast = useToast()
   const nav = useNavigate()
-  const plans = useQuery<any[]>({ queryKey: ['master-plans'], queryFn: () => api.get('/master/plans'), enabled: open })
-  const [f, setF] = useState({ companyName: '', slug: '', ownerName: '', email: '', password: '', phone: '', planCode: 'basic' })
+  const [f, setF] = useState({ companyName: '', slug: '', ownerName: '', email: '', password: '', phone: '' })
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   async function save() {
@@ -68,9 +66,6 @@ function CreateTenant({ open, onClose }: { open: boolean; onClose: () => void })
         <Input label="E-mail do proprietário" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={errs.email} />
         <Input label="Senha inicial" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={errs.password} autoComplete="new-password" />
         <Input label="Telefone" value={f.phone} onChange={(e) => setF({ ...f, phone: typingPhone(e.target.value) })} error={errs.phone} />
-        <Select label="Plano" value={f.planCode} onChange={(e) => setF({ ...f, planCode: e.target.value })}>
-          {(plans.data ?? []).filter((p) => p.active).map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
-        </Select>
       </div>
     </Modal>
   )

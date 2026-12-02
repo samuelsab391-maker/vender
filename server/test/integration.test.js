@@ -63,12 +63,12 @@ describe('1-3. Cadastro de empresas e personalização isolada', () => {
   test('cadastra duas empresas diferentes', async () => {
     let r = await A.post('/api/auth/signup', {
       companyName: 'Studio Alfa', slug: `alfa-${run}`, ownerName: 'Ana Alfa', email: `ana-${run}@alfa.dev`,
-      password: 'Senha1234', planCode: 'premium', acceptTerms: true,
+      password: 'Senha1234', acceptTerms: true,
     });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     r = await B.post('/api/auth/signup', {
       companyName: 'Barbearia Beta', slug: `beta-${run}`, ownerName: 'Bruno Beta', email: `bruno-${run}@beta.dev`,
-      password: 'Senha1234', planCode: 'basic', acceptTerms: true,
+      password: 'Senha1234', acceptTerms: true,
     });
     assert.equal(r.status, 201);
     const dup = await agent().post('/api/auth/signup', {
@@ -184,12 +184,12 @@ describe('6-7. Agendamentos e conflitos', () => {
     assert.equal(r.status, 400, 'transição inválida bloqueada');
   });
 
-  test('recorrência depende do plano', async () => {
-    const r = await B.post('/api/app/appointments', {
-      clientId: '00000000-0000-4000-8000-000000000000', serviceId: ctx.svcB, staffId: ctx.ownerStaffB, startsAt: at('18:00'),
-      recurrence: { frequency: 'weekly', count: 3 },
-    });
-    assert.equal(r.status, 403);
+  test('acesso gratuito: sem avaliação e com todos os recursos', async () => {
+    const me = (await B.get('/api/auth/me')).body;
+    assert.equal(me.plan.code, 'free');
+    assert.equal(me.subscription.status, 'active');
+    assert.equal(me.subscription.trial_ends_at, null);
+    assert.ok(Object.values(me.plan.features).every(Boolean), 'todos os recursos liberados');
   });
 
   test('agendamento recorrente (tudo ou nada)', async () => {
@@ -283,10 +283,9 @@ describe('9. Permissões', () => {
     assert.equal(r.status, 403);
   });
 
-  test('recursos do plano são validados no servidor', async () => {
-    assert.equal((await B.get('/api/app/finance/summary?from=2026-01-01&to=2026-12-31')).status, 403);
-    assert.equal((await B.post('/api/app/staff', { name: 'Segundo Barbeiro' })).status, 403, 'limite de profissionais do Básico');
-    assert.equal((await A.get('/api/app/finance/summary?from=2026-01-01&to=2026-12-31')).status, 200);
+  test('qualquer empresa usa financeiro e equipe (acesso gratuito)', async () => {
+    assert.equal((await B.get('/api/app/finance/summary?from=2026-01-01&to=2026-12-31')).status, 200);
+    assert.equal((await B.post('/api/app/staff', { name: 'Segundo Barbeiro' })).status, 201);
   });
 });
 
@@ -357,12 +356,9 @@ describe('12. Painel master', () => {
     assert.equal((await B.post('/api/auth/login', { email: `bruno-${run}@beta.dev`, password: 'Senha1234' })).status, 200);
   });
 
-  test('altera plano e limites', async () => {
-    const plans = (await M.get('/api/master/plans')).body;
-    const pro = plans.find((p) => p.code === 'pro');
-    assert.equal((await M.put(`/api/master/tenants/${ctx.tenantB}`, { name: 'Barbearia Beta', slug: `beta-${run}`, planCode: 'pro' })).status, 200);
-    assert.equal((await B.get('/api/app/finance/summary?from=2026-01-01&to=2026-12-31')).status, 200, 'upgrade libera recurso');
-    assert.ok(pro.limits.max_staff >= 1);
+  test('edita dados da empresa', async () => {
+    assert.equal((await M.put(`/api/master/tenants/${ctx.tenantB}`, { name: 'Barbearia Beta Editada', slug: `beta-${run}` })).status, 200);
+    assert.equal((await B.get('/api/auth/me')).body.tenant.name, 'Barbearia Beta Editada');
   });
 
   test('exclusão segura exige senha e confirmação do endereço', async () => {

@@ -24,7 +24,6 @@ const Notifications = lazy(() => import('./pages/app/Notifications'))
 const BrandingPage = lazy(() => import('./pages/app/Branding'))
 const SettingsPage = lazy(() => import('./pages/app/Settings'))
 const UsersPage = lazy(() => import('./pages/app/Users'))
-const Billing = lazy(() => import('./pages/app/Billing'))
 const Audit = lazy(() => import('./pages/app/Audit'))
 const Account = lazy(() => import('./pages/app/Account'))
 
@@ -33,8 +32,6 @@ const MasterLayout = lazy(() => import('./pages/master/MasterLayout'))
 const MasterDashboard = lazy(() => import('./pages/master/MasterDashboard'))
 const MasterTenants = lazy(() => import('./pages/master/MasterTenants'))
 const MasterTenant = lazy(() => import('./pages/master/MasterTenant'))
-const MasterPlans = lazy(() => import('./pages/master/MasterPlans'))
-const MasterBilling = lazy(() => import('./pages/master/MasterBilling'))
 const MasterAudit = lazy(() => import('./pages/master/MasterAudit'))
 
 /** Bloqueia telas sem a permissão necessária (o servidor também valida). */
@@ -72,7 +69,7 @@ export default function App() {
           <Route path="personalizar" element={<Guard perm="branding.manage"><BrandingPage /></Guard>} />
           <Route path="configuracoes" element={<Guard perm="settings.manage"><SettingsPage /></Guard>} />
           <Route path="usuarios" element={<Guard perm="users.manage"><UsersPage /></Guard>} />
-          <Route path="assinatura" element={<Billing />} />
+          <Route path="assinatura" element={<Navigate to="/app" replace />} />
           <Route path="atividades" element={<Guard perm="audit.view"><Audit /></Guard>} />
           <Route path="conta" element={<Account />} />
         </Route>
@@ -84,8 +81,6 @@ export default function App() {
           <Route index element={<MasterDashboard />} />
           <Route path="empresas" element={<MasterTenants />} />
           <Route path="empresas/:id" element={<MasterTenant />} />
-          <Route path="planos" element={<MasterPlans />} />
-          <Route path="cobranca" element={<MasterBilling />} />
           <Route path="atividades" element={<MasterAudit />} />
         </Route>
         <Route path="*" element={<NotFound />} />
