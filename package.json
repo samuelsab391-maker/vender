@@ -1,0 +1,14 @@
+{
+  "name": "agendaflex",
+  "private": true,
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev": "npm --workspace server run dev & npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "start": "npm --workspace server run start",
+    "migrate": "npm --workspace server run migrate",
+    "seed:master": "npm --workspace server run seed:master",
+    "test": "npm --workspace server run test",
+    "backup": "bash scripts/backup.sh"
+  }
+}

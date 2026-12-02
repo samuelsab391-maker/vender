@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Padrão da plataforma — sobrescrito por empresa em um contêiner com escopo (ver lib/theme.ts) */
+:root {
+  --primary: 79 70 229; --secondary: 14 165 233; --button: 79 70 229; --button-text: 255 255 255;
+  --background: 246 247 251; --surface: 255 255 255; --text: 15 23 42; --menu: 17 24 39; --menu-text: 229 231 235;
+  --radius: 12px; --font: 'Inter';
+}
+
+html, body { height: 100%; }
+body { @apply antialiased; -webkit-tap-highlight-color: transparent; }
+
+@layer components {
+  .themed { @apply bg-bg text-ink font-brand; color-scheme: light; }
+  .themed[data-theme='dark'] { color-scheme: dark; }
+
+  .card { @apply bg-surface rounded-brand border border-ink/10 shadow-sm; }
+  .muted { @apply text-ink/60; }
+  .label { @apply block text-sm font-medium text-ink/80 mb-1; }
+  .input {
+    @apply w-full min-w-0 rounded-brand-sm border border-ink/15 bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink/40
+           outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25 disabled:opacity-60;
+  }
+  .input-error { @apply border-red-500 focus:border-red-500 focus:ring-red-500/20; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-brand-sm px-4 py-2 text-sm font-medium
+           transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
+  }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  /* Botão principal segue o estilo escolhido pela empresa: sólido, contorno ou suave */
+  .btn-primary { @apply bg-btn text-btn-ink hover:brightness-110 shadow-sm; }
+  [data-btn='outline'] .btn-primary { @apply bg-transparent text-btn border-2 border-btn shadow-none hover:bg-btn/10; }
+  [data-btn='soft'] .btn-primary { @apply bg-btn/15 text-btn shadow-none hover:bg-btn/25; }
+  .btn-secondary { @apply bg-surface text-ink border border-ink/15 hover:bg-ink/5; }
+  .btn-ghost { @apply text-ink/80 hover:bg-ink/5; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+  .table-wrap { @apply w-full overflow-x-auto; }
+  .table { @apply w-full text-sm; }
+  .table th { @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink/50 border-b border-ink/10; }
+  .table td { @apply px-4 py-3 border-b border-ink/5 align-middle; }
+  .table tbody tr { @apply transition hover:bg-ink/[.03]; }
+}
+
+/* Barras de rolagem discretas */
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgb(var(--text) / .15); border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
